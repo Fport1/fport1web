@@ -5,7 +5,6 @@
 import { ArrowPathIcon, KeyIcon, LockClosedIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 
 const BASE = 'https://faisp.vercel.app'
-const ZIP_URL = `${BASE}/descargar/faisp-windows.zip`
 const VERSION_URL = `${BASE}/descargar/version.json`
 const DEMO_URL = `${BASE}/app`
 
@@ -13,7 +12,7 @@ export const revalidate = 600
 
 export const metadata = {
   title: 'faisp · Descargar',
-  description: 'faisp: varias IAs trabajando juntas en tus proyectos locales. Descarga para Windows.',
+  description: 'faisp: varias IAs trabajando juntas en tus proyectos locales. Descarga para Windows, macOS (Intel y Apple Silicon) y Linux.',
 }
 
 async function getRelease() {
@@ -21,9 +20,10 @@ async function getRelease() {
     const r = await fetch(VERSION_URL, { next: { revalidate } })
     if (!r.ok) return null
     const d = await r.json()
+    const file = f => (f && typeof f.url === 'string' && f.url.startsWith(BASE + '/') ? { url: f.url, size: typeof f.size === 'number' ? f.size : null } : null)
     return {
       version: typeof d.version === 'string' ? d.version : null,
-      size: typeof d.size === 'number' ? d.size : null,
+      files: { windows: file(d.files?.windows), macos: file(d.files?.macos), linux: file(d.files?.linux) },
     }
   } catch {
     return null
@@ -40,6 +40,27 @@ const DownloadIcon = () => (
     <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
   </svg>
 )
+
+// Cada sistema: botón de descarga (o «próximamente» si version.json no trae el paquete) y cómo instalarlo
+const PLATFORMS = [
+  { id: 'windows', name: 'Windows', req: 'Windows 10/11 · 64 bits', file: 'faisp-windows.zip' },
+  { id: 'macos', name: 'macOS', req: 'macOS 11 o posterior · Intel y Apple Silicon (M1–M4)', file: 'faisp-macos.zip' },
+  { id: 'linux', name: 'Linux', req: 'x86-64 · WebKitGTK 4.1', file: 'faisp-linux-x64.tar.gz' },
+]
+
+const macSteps = [
+  <>Descarga el <strong>.zip</strong> y ábrelo (se descomprime solo).</>,
+  <>Arrastra <strong>faisp.app</strong> a la carpeta <strong>Aplicaciones</strong>. Es la misma app para Intel y Apple Silicon.</>,
+  <>Ábrela desde Aplicaciones o con Spotlight (<em>Cmd+Espacio → faisp</em>).</>,
+  <>Si macOS dice que no puede comprobar el desarrollador: <em>Ajustes del Sistema → Privacidad y seguridad</em>, baja hasta faisp y pulsa <em>«Abrir igualmente»</em> (la app aún no está firmada por Apple).</>,
+]
+
+const linuxSteps = [
+  <>Descomprime: <code>tar -xzf faisp-linux-x64.tar.gz</code></>,
+  <>Instala: <code>./faisp/instalar.sh</code> (sin sudo: va a <code>~/.local/bin</code> y al menú de aplicaciones).</>,
+  <>Necesita WebKitGTK 4.1; si falta, el instalador te dice cómo instalarlo (por ejemplo <code>sudo apt install libwebkit2gtk-4.1-0</code>).</>,
+  <>Búscala como <strong>faisp</strong> en tu menú de aplicaciones.</>,
+]
 
 const steps = [
   <>Descarga el <strong>.zip</strong> y descomprímelo (clic derecho → <em>«Extraer todo»</em>).</>,
@@ -62,13 +83,25 @@ const info = [
   {
     icon: LockClosedIcon,
     title: 'Privacidad',
-    text: 'Las claves y los chats se guardan solo en tu PC.',
+    text: 'Las claves y los chats se guardan solo en tu equipo.',
   },
 ]
 
+function Steps({ list }) {
+  return (
+    <ol className="faisp-steps">
+      {list.map((s, i) => (
+        <li key={i} className="faisp-step">
+          <span className="step-num" aria-hidden="true">{i + 1}</span>
+          <div className="step-content">{s}</div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 export default async function FaispPage() {
   const release = await getRelease()
-  const size = formatSize(release?.size)
 
   return (
     <div className="faisp-page">
@@ -93,19 +126,28 @@ export default async function FaispPage() {
 
         {/* DESCARGA */}
         <section id="descargar" className="faisp-section faisp-download">
-          <a href={ZIP_URL} className="faisp-btn-primary btn-glow" download>
-            <DownloadIcon />
-            Descargar para Windows
-          </a>
-          <p className="faisp-meta">
-            Windows 10/11 · 64 bits
-            {release?.version && <> · v{release.version}</>}
-            {size && <> · {size}</>}
-          </p>
-
-          <div className="faisp-soon">
-            <span className="faisp-btn-disabled" aria-disabled="true">macOS · próximamente</span>
-            <span className="faisp-btn-disabled" aria-disabled="true">Linux · próximamente</span>
+          <div className="faisp-platforms">
+            {PLATFORMS.map(pl => {
+              const f = release?.files?.[pl.id] || (pl.id === 'windows' ? { url: `${BASE}/descargar/${pl.file}`, size: null } : null)
+              const size = formatSize(f?.size)
+              return (
+                <div key={pl.id} className="faisp-platform">
+                  {f ? (
+                    <a href={f.url} className="faisp-btn-primary btn-glow" download>
+                      <DownloadIcon />
+                      {pl.name}
+                    </a>
+                  ) : (
+                    <span className="faisp-btn-disabled" aria-disabled="true">{pl.name} · próximamente</span>
+                  )}
+                  <p className="faisp-meta">
+                    {pl.req}
+                    {f && release?.version && <> · v{release.version}</>}
+                    {size && <> · {size}</>}
+                  </p>
+                </div>
+              )
+            })}
           </div>
 
           <a href={DEMO_URL} target="_blank" rel="noopener" className="faisp-demo">
@@ -116,14 +158,17 @@ export default async function FaispPage() {
         {/* INSTALACIÓN */}
         <section className="faisp-section">
           <h2 className="faisp-h2">Instalar en Windows</h2>
-          <ol className="faisp-steps">
-            {steps.map((s, i) => (
-              <li key={i} className="faisp-step">
-                <span className="step-num" aria-hidden="true">{i + 1}</span>
-                <div className="step-content">{s}</div>
-              </li>
-            ))}
-          </ol>
+          <Steps list={steps} />
+        </section>
+
+        <section className="faisp-section">
+          <h2 className="faisp-h2">Instalar en macOS</h2>
+          <Steps list={macSteps} />
+        </section>
+
+        <section className="faisp-section">
+          <h2 className="faisp-h2">Instalar en Linux</h2>
+          <Steps list={linuxSteps} />
         </section>
 
         {/* INFO */}
