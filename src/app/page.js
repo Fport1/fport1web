@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import WinterTales from '@/components/WinterTales'
 import {
   BoltIcon, GlobeAltIcon, ComputerDesktopIcon, Square3Stack3DIcon, PaintBrushIcon, UsersIcon,
   FolderIcon, PuzzlePieceIcon, Cog6ToothIcon, CubeIcon, SparklesIcon, FireIcon, InformationCircleIcon,
@@ -95,9 +96,9 @@ export default function Home() {
 
   const S = {
     page:       { paddingTop: 60 },
-    hero:       { position: 'relative', minHeight: '92vh', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 48, padding: '80px 24px 60px', maxWidth: 1100, margin: '0 auto' },
+    hero:       { position: 'relative', minHeight: '92vh', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 48, padding: '80px 24px 60px', maxWidth: 1100, margin: '0 auto' },
     label:      { fontSize: 12, fontWeight: 600, letterSpacing: 2, color: 'var(--accent2)', textTransform: 'uppercase', marginBottom: 16 },
-    h1:         { fontFamily: 'Rajdhani, sans-serif', fontSize: 'clamp(42px,6vw,80px)', fontWeight: 700, lineHeight: 1.05, marginBottom: 20 },
+    h1:         { fontFamily: 'Rajdhani, sans-serif', fontSize: 'clamp(32px,6vw,80px)', overflowWrap: 'anywhere', fontWeight: 700, lineHeight: 1.05, marginBottom: 20 },
     accent:     { color: 'var(--accent2)' },
     sub:        { fontSize: 18, color: 'var(--sub)', lineHeight: 1.6, marginBottom: 36, maxWidth: 500 },
     btnPrimary: { display: 'inline-flex', alignItems: 'center', gap: 10, background: 'var(--accent)', color: '#fff', padding: '14px 28px', borderRadius: 12, fontWeight: 600, fontSize: 15, border: 'none', textDecoration: 'none', transition: 'background .2s' },
@@ -208,6 +209,9 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {/* WINTERTALES */}
+      <WinterTales />
 
       {/* DOWNLOADS */}
       <section id="descargar" style={{ ...S.section, background: 'var(--bg2)', borderRadius: 24 }}>

@@ -219,6 +219,112 @@ service cloud.firestore {
       allow write:  if isDoomsdayAdmin();
     }
 
+    // ── Sala: nuestras sillas de la fila Q ──
+    // Cada documento es una silla. Quien tiene acceso ve quién se sienta dónde.
+    // Movimientos permitidos (el pago es entre ellos, aquí solo se registra):
+    //  · tomar una libre (con boleta pagada, o mudándose desde una suya: 'via')
+    //  · el dueño la suelta, la ofrece (traspaso, venta o cambio) o retira la oferta
+    //  · el destinatario de un traspaso la acepta
+    //  · en una venta abierta, alguien la pide y el dueño confirma cuando le pagan
+    //  · en un cambio, las dos sillas cambian de dueño en la misma escritura
+    function seatPath(id) {
+      return /databases/$(database)/documents/doomsday_seats/$(id);
+    }
+    function isOurSeat(id) {
+      return id in ['Q16', 'Q15', 'Q14', 'Q13', 'Q12', 'Q11', 'Q10', 'Q9', 'Q8', 'Q7', 'Q6', 'Q5', 'Q3'];
+    }
+    function seatKeysOk() {
+      return request.resource.data.keys().hasOnly(['owner', 'ownerName', 'ownerPhoto', 'offer', 'request', 'via', 'updatedAt'])
+        && (request.resource.data.get('ownerName', null) == null || request.resource.data.ownerName is string && request.resource.data.ownerName.size() <= 80);
+    }
+    function me() { return request.auth.uid; }
+    function newSeat() { return request.resource.data; }
+    function noDeals() {
+      return newSeat().get('offer', null) == null && newSeat().get('request', null) == null;
+    }
+    function boughtTicket() {
+      return exists(/databases/$(database)/documents/doomsday_rsvps/$(me()))
+        && get(/databases/$(database)/documents/doomsday_rsvps/$(me())).data.bought == true;
+    }
+    function onlyChanged(keys) {
+      return newSeat().diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    function claimOk(id) {
+      return newSeat().owner == me() && noDeals()
+        && (boughtTicket()
+            || (newSeat().get('via', null) is string && newSeat().via != id && isOurSeat(newSeat().via)
+                && get(seatPath(newSeat().via)).data.owner == me()
+                && getAfter(seatPath(newSeat().via)).data.owner == null));
+    }
+    function oldOffer() { return resource.data.get('offer', null); }
+    function oldRequest() { return resource.data.get('request', null); }
+
+    match /doomsday_seats/{seatId} {
+      allow read:   if hasDoomsdayAccess();
+      allow write:  if isDoomsdayAdmin() && isOurSeat(seatId);
+      allow create: if hasDoomsdayAccess() && isOurSeat(seatId) && seatKeysOk() && claimOk(seatId);
+      allow update: if hasDoomsdayAccess() && isOurSeat(seatId) && seatKeysOk() && (
+        // tomar una silla libre
+        (resource.data.owner == null && claimOk(seatId))
+        // el dueño la ofrece, retira la oferta o rechaza un pedido
+        || (resource.data.owner == me() && newSeat().owner == me()
+            && onlyChanged(['offer', 'request', 'updatedAt'])
+            && newSeat().get('request', null) == null
+            && (newSeat().get('offer', null) == null
+                || (newSeat().offer.type in ['traspaso', 'venta', 'cambio'] && newSeat().offer.to != me())))
+        // el dueño la suelta
+        || (resource.data.owner == me() && newSeat().owner == null && noDeals())
+        // el dueño confirma la venta: pasa a quien la pidió
+        || (resource.data.owner == me() && oldOffer() != null && oldOffer().type == 'venta'
+            && oldRequest() != null && newSeat().owner == oldRequest().uid && noDeals())
+        // el destinatario acepta un traspaso
+        || (oldOffer() != null && oldOffer().type == 'traspaso' && oldOffer().to == me()
+            && newSeat().owner == me() && noDeals())
+        // cambio, lado de la silla ofrecida: el destinatario se la queda y da la suya
+        || (oldOffer() != null && oldOffer().type == 'cambio' && oldOffer().to == me()
+            && newSeat().owner == me() && noDeals()
+            && get(seatPath(oldOffer().withSeat)).data.owner == me()
+            && getAfter(seatPath(oldOffer().withSeat)).data.owner == resource.data.owner)
+        // cambio, lado de la silla del destinatario ('via' = la silla ofrecida)
+        || (resource.data.owner == me() && noDeals() && newSeat().get('via', null) is string
+            && isOurSeat(newSeat().via)
+            && get(seatPath(newSeat().via)).data.offer.type == 'cambio'
+            && get(seatPath(newSeat().via)).data.offer.to == me()
+            && get(seatPath(newSeat().via)).data.offer.withSeat == seatId
+            && newSeat().owner == get(seatPath(newSeat().via)).data.owner
+            && getAfter(seatPath(newSeat().via)).data.owner == me())
+        // alguien pide una silla en venta abierta
+        || (resource.data.owner != null && resource.data.owner != me()
+            && oldOffer() != null && oldOffer().type == 'venta' && oldOffer().to == null
+            && oldRequest() == null && newSeat().request.uid == me()
+            && onlyChanged(['request', 'updatedAt']))
+        // quien la pidió se retira
+        || (oldRequest() != null && oldRequest().uid == me()
+            && newSeat().get('request', null) == null && onlyChanged(['request', 'updatedAt']))
+        // a quien le ofrecieron algo lo rechaza
+        || (oldOffer() != null && oldOffer().to == me()
+            && newSeat().get('offer', null) == null && onlyChanged(['offer', 'updatedAt']))
+      );
+    }
+
+    // ── ¿Quién muere? ──
+    // Cada quien guarda su predicción (máx. 10 personajes) y ve las de todos
+    // para comparar. Se cierra al empezar la función (16 dic, 9:45 PM Colombia
+    // = 02:45 UTC del 17) o antes si el admin la cierra en doomsday_meta/muertes.
+    match /doomsday_predictions/{uid} {
+      allow read:  if hasDoomsdayAccess();
+      allow write: if hasDoomsdayAccess() && request.auth.uid == uid
+                   && request.time < timestamp.date(2026, 12, 17) + duration.value(165, 'm')
+                   && (!exists(/databases/$(database)/documents/doomsday_meta/muertes)
+                       || get(/databases/$(database)/documents/doomsday_meta/muertes).data.get('locked', false) != true)
+                   && (request.method == 'delete'
+                       || (request.resource.data.keys().hasOnly(['name', 'photo', 'picks', 'updatedAt'])
+                           && request.resource.data.picks is list
+                           && request.resource.data.picks.size() <= 10
+                           && request.resource.data.name is string
+                           && request.resource.data.name.size() <= 80));
+    }
+
     match /chats/{chatId} {
       // get: allow reading non-existent docs (resource == null) so openChat can check existence
       allow get:    if request.auth != null && (resource == null || request.auth.uid in resource.data.members);

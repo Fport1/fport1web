@@ -16,11 +16,13 @@ import {
 import EmberParticles from '@/components/EmberParticles'
 import { useDoomsdayAccess, DOOMSDAY_ADMIN_SLUG } from '@/lib/useDoomsdayAccess'
 import { notificar } from '@/lib/notify'
+import { FUNCION, NUESTRAS_SILLAS } from '@/lib/doomsdayData'
+import SalaCine from '@/components/doomsday/SalaCine'
+import Predicciones from '@/components/doomsday/Predicciones'
 
 // ── Datos de la función ─────────────────────────────────────
-// Estreno en Colombia: ventana del 16 al 18 de diciembre de 2026.
-// La función exacta (noche) se define cuando abra la preventa.
-const PREMIERE = new Date('2026-12-16T20:00:00')
+// La función (fecha, hora y sillas) está en lib/doomsdayData.js.
+const PREMIERE = FUNCION
 const LEAVE_WAIT_S = 3 // segundos de espera antes de poder confirmar la salida
 
 function getInitial(name) {
@@ -319,7 +321,7 @@ export default function DoomsdayPage() {
       <section className="dd-hero">
         <div className="dd-badge">
           <span className="dd-badge-dot" />
-          Preventa Latam: se rumora que mañana
+          Boletas compradas · Fila Q
         </div>
 
         <div className="dd-logo-wrap">
@@ -331,7 +333,7 @@ export default function DoomsdayPage() {
         </h1>
 
         <p className="dd-meta">
-          Estreno en Colombia: <strong>16 al 18 de diciembre de 2026</strong><br />
+          Nuestra función: <strong>miércoles 16 de diciembre · 9:45 PM</strong><br />
           Dir. Anthony &amp; Joe Russo · Robert Downey Jr. es <strong>Doctor Doom</strong>
         </p>
 
@@ -361,8 +363,8 @@ export default function DoomsdayPage() {
       <section className="dd-card">
         <h2 className="dd-section-title"><FilmIcon className="ico" aria-hidden="true" /> ¿Vas a ir al estreno?</h2>
         <p className="dd-section-sub">
-          Confirma tu asistencia para coordinar la preventa en grupo. Cuando abra la preventa,
-          se disputarán las sillas de la sala — <strong>@fport1</strong> coordina todo.
+          Confirma tu asistencia. Cuando le pagues tu boleta a <strong>@fport1</strong>, la marca como pagada
+          y ya puedes escoger tu silla abajo.
         </p>
 
         {mine ? (
@@ -416,12 +418,18 @@ export default function DoomsdayPage() {
       <section className="dd-card">
         <h2 className="dd-section-title"><TicketIcon className="ico" aria-hidden="true" /> Datos de la función</h2>
         <ul className="dd-info-list">
-          <li><strong>Preventa:</strong> según rumores abre <strong>mañana</strong>. Nada oficial todavía — hay que estar pendientes para caerle apenas abra.</li>
-          <li><strong>Nuestra función:</strong> será entre el <strong>16 y el 18 de diciembre, por la noche</strong>. El día exacto se define cuando abra la preventa.</li>
+          <li><strong>Nuestra función:</strong> <strong>miércoles 16 de diciembre a las 9:45 PM</strong>.</li>
+          <li><strong>Sillas:</strong> {NUESTRAS_SILLAS.length} en la <strong>fila Q</strong> (Q3 y de la Q5 a la Q16). Cada quien escoge la suya en el plano.</li>
           <li><strong>El día de la función:</strong> llegar <strong>2 horas antes</strong> al <strong>Centro Comercial Buenavista</strong>.</li>
           <li><strong>Código de vestir:</strong> gala y túnica verde. Sin excusas.</li>
         </ul>
       </section>
+
+      {/* ── Sala: escoger, traspasar, vender y cambiar sillas ── */}
+      <SalaCine user={user} profile={profile} isAdmin={isAdmin} mine={mine} rsvps={rsvps} />
+
+      {/* ── Predicciones: quién muere ── */}
+      <Predicciones user={user} profile={profile} isAdmin={isAdmin} />
 
       {/* ══════════ ZONA ADMIN (dorada) ══════════ */}
       {isAdmin && (
