@@ -4,10 +4,16 @@
 
 import { SparklesIcon, ServerStackIcon, CubeIcon, ArrowDownTrayIcon, FilmIcon } from '@heroicons/react/24/outline'
 
-/** Enlace del tráiler en YouTube (p. ej. https://youtu.be/XXXX). null = próximamente. */
+/**
+ * Tráiler. null = próximamente. Puede ser:
+ * - un video propio (.mp4 o .webm), ya sea un enlace completo o una ruta en /public;
+ * - un enlace de YouTube (p. ej. https://youtu.be/XXXX).
+ */
 const TRAILER_URL = null
 /** Enlace de descarga. null = próximamente. */
 const DESCARGA_URL = null
+
+const esVideoPropio = url => !!url && /\.(mp4|webm|m4v|mov)(\?|#|$)/i.test(url)
 
 function idDeYouTube(url) {
   if (!url) return null
@@ -22,7 +28,8 @@ const puntos = [
 ]
 
 export default function WinterTales() {
-  const yt = idDeYouTube(TRAILER_URL)
+  const propio = esVideoPropio(TRAILER_URL)
+  const yt = propio ? null : idDeYouTube(TRAILER_URL)
 
   return (
     <section id="wintertales" className="wt">
@@ -38,7 +45,9 @@ export default function WinterTales() {
 
       <div className="wt-cuerpo">
         <div className="wt-trailer">
-          {yt ? (
+          {propio ? (
+            <video src={TRAILER_URL} controls playsInline preload="metadata" poster="/wintertales/logo.png" />
+          ) : yt ? (
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${yt}`}
               title="Tráiler de WinterTales"
@@ -91,6 +100,7 @@ export default function WinterTales() {
         .wt-logo { image-rendering: pixelated; width: min(420px, 100%); height: auto; }
         .wt-cuerpo { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: start; }
         .wt-trailer { aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: #0b1220; }
+        .wt-trailer video { width: 100%; height: 100%; display: block; background: #000; object-fit: contain; }
         .wt-trailer iframe { width: 100%; height: 100%; border: 0; display: block; }
         .wt-trailer-vacio { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 16px;
           color: #bfdbfe; background:

@@ -14,6 +14,19 @@ function nombreDe(profile, user) {
   return profile?.profileName || profile?.username?.replace(/^@/, '') || user?.displayName || 'Sin nombre'
 }
 
+// Foto del actor; si IMDb no la sirve, quedan las iniciales del personaje.
+function Foto({ p }) {
+  const [fallo, setFallo] = useState(false)
+  const ini = p.personaje.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase()
+  return (
+    <span className="pr-ini" aria-hidden="true">
+      {p.foto && !fallo
+        ? <img src={p.foto} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFallo(true)} />
+        : ini}
+    </span>
+  )
+}
+
 export default function Predicciones({ user, profile, isAdmin }) {
   const [todas, setTodas] = useState([])           // [{ uid, name, picks }]
   const [meta, setMeta] = useState({ locked: false, dead: [] })
@@ -112,7 +125,7 @@ export default function Predicciones({ user, profile, isAdmin }) {
                 <button key={p.id} className={`pr-card ${on ? 'on' : ''} ${muertos.has(p.id) ? 'muerto' : ''}`}
                   onClick={() => alternar(p.id)} disabled={cerrado || (!on && marcadas.size >= MAX_MUERTES)}
                   aria-pressed={on}>
-                  <span className="pr-ini" aria-hidden="true">{p.personaje.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase()}</span>
+                  <Foto p={p} />
                   <span className="pr-txt">
                     <span className="pr-nombre">{p.personaje}</span>
                     <span className="pr-actor">{p.actor}</span>
@@ -193,20 +206,24 @@ export default function Predicciones({ user, profile, isAdmin }) {
         .pr-tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
         .pr-tabs button { padding: 8px 14px; border-radius: 99px; border: 1px solid var(--border); background: transparent; color: var(--sub); font-size: 13px; font-weight: 600; cursor: pointer; }
         .pr-tabs button.on { border-color: #22c55e; background: rgba(34,197,94,.15); color: #dcfce7; }
-        .pr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
-        .pr-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+        .pr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+        .pr-card { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
           background: rgba(255,255,255,.02); color: var(--text); text-align: left; cursor: pointer; transition: border-color .15s, background .15s; font: inherit; }
         .pr-card:hover:not(:disabled) { border-color: #22c55e; }
         .pr-card:disabled { cursor: default; opacity: .55; }
         .pr-card.on { border-color: #ef4444; background: rgba(239,68,68,.12); opacity: 1; }
         .pr-card.muerto .pr-nombre { text-decoration: line-through; }
-        .pr-ini { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font: 700 13px Rajdhani, sans-serif;
+        .pr-ini { width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font: 700 20px Rajdhani, sans-serif; overflow: hidden;
+          box-shadow: 0 0 0 2px rgba(255,255,255,.08); transition: box-shadow .15s, filter .15s;
           background: linear-gradient(135deg, #14532d, #166534); color: #dcfce7; }
-        .pr-card.on .pr-ini { background: linear-gradient(135deg, #7f1d1d, #b91c1c); color: #fee2e2; }
+        .pr-ini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .pr-card.on .pr-ini { background: linear-gradient(135deg, #7f1d1d, #b91c1c); color: #fee2e2; box-shadow: 0 0 0 3px #ef4444; }
+        .pr-card.on .pr-ini img { filter: grayscale(.6) sepia(.3) hue-rotate(-30deg); }
+        .pr-card.muerto .pr-ini img { filter: grayscale(1); }
         .pr-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-        .pr-nombre { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .pr-actor { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .pr-pct { font-size: 11px; color: var(--sub); font-variant-numeric: tabular-nums; }
+        .pr-nombre { font: 700 17px/1.2 Rajdhani, sans-serif; }
+        .pr-actor { font-size: 13px; color: var(--sub); margin-top: 2px; }
+        .pr-pct { font-size: 13px; font-weight: 600; color: var(--sub); font-variant-numeric: tabular-nums; }
         .pr-pie { display: flex; gap: 12px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
         .pr-guardar { width: auto; padding-left: 28px; padding-right: 28px; }
         .pr-ranking { display: flex; flex-direction: column; gap: 4px; }
@@ -234,6 +251,8 @@ export default function Predicciones({ user, profile, isAdmin }) {
         .pr-chip { padding: 5px 10px; border-radius: 99px; border: 1px solid rgba(250,204,21,.3); background: transparent; color: #d6c8a0; font-size: 12px; cursor: pointer; }
         .pr-chip.on { background: rgba(250,204,21,.2); color: #fde68a; border-color: #facc15; }
         @media (max-width: 560px) {
+          .pr-grid { grid-template-columns: 1fr; }
+          .pr-ini { width: 54px; height: 54px; }
           .pr-fila-btn { grid-template-columns: 1fr auto; }
           .pr-barra { grid-column: 1 / -1; grid-row: 2; }
         }
