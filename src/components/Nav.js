@@ -149,6 +149,9 @@ export default function Nav() {
 
           <Link href="/#launcher" style={{ color: 'var(--sub)', fontSize: 14, textDecoration: 'none' }}>Launcher</Link>
           <Link href="/faisp" style={{ color: 'var(--sub)', fontSize: 14, textDecoration: 'none' }}>faisp</Link>
+          <Link href="/#wintertales" title="WinterTales" aria-label="WinterTales" style={{ display: 'flex', alignItems: 'center', lineHeight: 0 }}>
+            <img src="/wintertales/icono.png" alt="" width={26} height={26} style={{ imageRendering: 'pixelated' }} />
+          </Link>
 
           {!loading && !switching && (
             user ? (
