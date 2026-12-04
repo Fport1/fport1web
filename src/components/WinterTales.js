@@ -2,6 +2,7 @@
 // Para publicar el tráiler basta con poner aquí el enlace de YouTube; para la
 // descarga, el enlace (o la ruta del modpack en el launcher).
 
+import WinterTalesCuenta from './WinterTalesCuenta'
 import { SparklesIcon, ServerStackIcon, CubeIcon, ArrowDownTrayIcon, FilmIcon } from '@heroicons/react/24/outline'
 
 /**
@@ -33,6 +34,7 @@ export default function WinterTales() {
 
   return (
     <section id="wintertales" className="wt">
+      <WinterTalesCuenta />
       <div className="wt-cabecera">
         <img src="/wintertales/icono.png" alt="" width={88} height={88} className="wt-icono" />
         <div>
