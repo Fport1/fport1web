@@ -320,7 +320,7 @@ service cloud.firestore {
                    && (request.method == 'delete'
                        || (request.resource.data.keys().hasOnly(['name', 'photo', 'picks', 'updatedAt'])
                            && request.resource.data.picks is list
-                           && request.resource.data.picks.size() <= 10
+                           && request.resource.data.picks.size() <= 60
                            && request.resource.data.name is string
                            && request.resource.data.name.size() <= 80));
     }

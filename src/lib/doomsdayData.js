@@ -64,45 +64,50 @@ export const SALA = (() => {
 export const FILAS = Object.entries(FILAS_Y).map(([fila, y]) => ({ fila, y }))
 
 // ── Reparto (IMDb, créditos completos) ──────────────────────
-// Solo personajes con nombre. El id no cambia aunque se corrija el texto,
-// porque es lo que guardan las predicciones.
+// [id, personaje, nombre real, actor, imagen]. El id no cambia aunque se
+// corrija el texto, porque es lo que guardan las predicciones.
+// Imágenes del personaje de la wiki del MCU en Fandom (se cargan de su CDN,
+// no se copian al repo): «carpeta/archivo» dentro de marvelcinematicuniverse/images.
 export const PERSONAJES = [
-  ['doom', 'Doctor Doom', 'Robert Downey Jr.', 'MV5BNzg1MTUyNDYxOF5BMl5BanBnXkFtZTgwNTQ4MTE2MjE@._V1_QL75_UX280_CR0,25,280,280_'],
-  ['reed', 'Mister Fantastic', 'Pedro Pascal', 'MV5BZWNlYmQ3MzctNTM4OC00Mjk5LTlmM2EtNTU4MjgxMjNiZGEyXkEyXkFqcGc@._V1_QL75_UX280_CR0,0,280,280_'],
-  ['thor', 'Thor', 'Chris Hemsworth', 'MV5BOTU2MTI0NTIyNV5BMl5BanBnXkFtZTcwMTA4Nzc3OA@@._V1_QL75_UX280_CR0,24,280,280_'],
-  ['sue', 'Invisible Woman', 'Vanessa Kirby', 'MV5BZTgyMDhmYWUtZWUzZS00ODBiLWIyMzctMTM3ODZlNmU0ZTg1XkEyXkFqcGc@._V1_QL75_UX280_CR0,19,280,280_'],
-  ['sam', 'Captain America (Sam Wilson)', 'Anthony Mackie', 'MV5BMTk3NTM1MjE2M15BMl5BanBnXkFtZTcwNzc5OTI2Mg@@._V1_QL75_UX280_CR0,0,280,280_'],
-  ['bucky', 'Winter Soldier', 'Sebastian Stan', 'MV5BMWEwYjgxMDQtYmRkOS00MGFiLThjMzMtZGQ2ZjBhMTcyOWNlXkEyXkFqcGc@._V1_QL75_UX280_CR0,0,280,280_'],
-  ['ben', 'The Thing', 'Ebon Moss-Bachrach', 'MV5BZGQ2NzYzMzMtYjQxNy00MDI1LTkxODMtMDhkNjg0YjQ5MzIxXkEyXkFqcGc@._V1_QL75_UY280_CR70,0,280,280_'],
-  ['shangchi', 'Shang-Chi', 'Simu Liu', 'MV5BNGEzMGI1YjItZDEwNy00MzY4LTg4MWEtNDNjMzlkZGJmNGQzXkEyXkFqcGc@._V1_QL75_UX280_CR0,33,280,280_'],
-  ['yelena', 'Yelena Belova', 'Florence Pugh', 'MV5BZmIxMTFkZTctYzhkZi00MmQ4LThhYzEtMmQwMGZjNzA5MDg0XkEyXkFqcGc@._V1_QL75_UX280_CR0,2,280,280_'],
-  ['sentry', 'Sentry', 'Lewis Pullman', 'MV5BYzRjZjg3MDktMDBiYi00OTFmLWJlNGEtOWZkYmZmYjIyYTU5XkEyXkFqcGc@._V1_QL75_UX280_CR0,1,280,280_'],
-  ['mbaku', "M'Baku", 'Winston Duke', 'MV5BMGFhOTlhZDItM2M0MS00MGUwLTkwNWMtYTljYWVlNWIzOWM1XkEyXkFqcGc@._V1_QL75_UY280_CR24,0,280,280_'],
-  ['loki', 'Loki', 'Tom Hiddleston', 'MV5BYTU0NjUyMjktNTBkNS00ZWFjLTgyZmUtZjVhMmU1YTVkOTM2XkEyXkFqcGc@._V1_QL75_UX280_CR0,4,280,280_'],
-  ['xavier', 'Professor X', 'Patrick Stewart', 'MV5BMTc0MzU5ODQ5OF5BMl5BanBnXkFtZTYwODIwODk1._V1_QL75_UX280_CR0,13,280,280_'],
-  ['mystique', 'Mystique', 'Rebecca Romijn', 'MV5BMTUyMjM3MDg3Nl5BMl5BanBnXkFtZTcwMTIwNTExMw@@._V1_QL75_UX280_CR0,0,280,280_'],
-  ['peggy', 'Peggy Carter', 'Hayley Atwell', 'MV5BYjc1YmI2N2MtYTFkYS00NzcxLTlmN2QtOWQ1OWY0MTkxNTQzXkEyXkFqcGc@._V1_QL75_UX280_CR0,0,280,280_'],
-  ['namora', 'Namora', 'Mabel Cadena', 'MV5BOTQyZTE5MzktMjc3My00YjdiLWJjMzgtOTQxZjBmMDk0NDNkXkEyXkFqcGc@._V1_CR412,977,1773,2659_QL75_UX280_CR0,24,280,280_'],
-  ['nightcrawler', 'Nightcrawler', 'Alan Cumming', 'MV5BMTg4MjM0NDI5M15BMl5BanBnXkFtZTcwNDg1ODE0Mw@@._V1_QL75_UX280_CR0,2,280,280_'],
-  ['steve', 'Steve Rogers', 'Chris Evans', 'MV5BNzQ0YWM1ODEtZDFkYy00MGJhLTkwZDUtMzVkZjljODU3ZTRmXkEyXkFqcGc@._V1_QL75_UX280_CR0,24,280,280_'],
-  ['beast', 'Beast', 'Kelsey Grammer', 'MV5BMjEyNjkxODM5N15BMl5BanBnXkFtZTcwMTU3NDE1Mg@@._V1_QL75_UX280_CR0,5,280,280_'],
-  ['redguardian', 'Red Guardian', 'David Harbour', 'MV5BODRhODJkZjQtNGY0OS00ZmY3LTlkZjYtNTk1M2Q4MmE0N2M3XkEyXkFqcGc@._V1_CR846,33,2283,3425_QL75_UX280_CR0,24,280,280_'],
-  ['namor', 'Namor', 'Tenoch Huerta', 'MV5BYWEwY2I4MGItYzY0MC00ZjY4LWEyNjEtM2FlOWQyMTJiNDQzXkEyXkFqcGc@._V1_QL75_UX280_CR0,24,280,280_'],
-  ['ghost', 'Ghost', 'Hannah John-Kamen', 'MV5BNWIyMzFhMjItMDc3Zi00ZGRiLWI2YjgtZGEyMTY2NjAyYjYwXkEyXkFqcGc@._V1_QL75_UX280_CR0,0,280,280_'],
-  ['cyclops', 'Cyclops', 'James Marsden', 'MV5BMTQyOTUzNjc0MF5BMl5BanBnXkFtZTcwNTYyMDYzMw@@._V1_QL75_UX280_CR0,24,280,280_'],
-  ['magneto', 'Magneto', 'Ian McKellen', 'MV5BMTQ2MjgyNjk3MV5BMl5BanBnXkFtZTcwNTA3NTY5Mg@@._V1_QL75_UX280_CR0,4,280,280_'],
-  ['cassie', 'Cassie Lang', 'Kathryn Newton', 'MV5BMWEzNDY2ZTQtZjVlMC00ZjMxLTlhY2YtZDliZjUxYWE0OTQ5XkEyXkFqcGc@._V1_QL75_UX280_CR0,26,280,280_'],
-  ['wanda', 'Scarlet Witch', 'Elizabeth Olsen', 'MV5BMjEzMjA0ODk1OF5BMl5BanBnXkFtZTcwMTA4ODM3OQ@@._V1_QL75_UX280_CR0,12,280,280_'],
-  ['johnny', 'Human Torch', 'Joseph Quinn', 'MV5BYjdhOTU5MjctZjk1NS00YTFmLWIzODYtODExY2MyMmM1ZGVjXkEyXkFqcGc@._V1_QL75_UX280_CR0,24,280,280_'],
-  ['falcon', 'Falcon (Joaquin Torres)', 'Danny Ramirez', 'MV5BYWY5MjFiNjUtZTU2ZC00MWY1LThlOTktMzk2Y2VjZGQ1ODdjXkEyXkFqcGc@._V1_QL75_UX280_CR0,24,280,280_'],
-  ['antman', 'Ant-Man', 'Paul Rudd', 'MV5BMTY4NTEwNDg1MV5BMl5BanBnXkFtZTgwODMwMDA0ODE@._V1_QL75_UX280_CR0,0,280,280_'],
-  ['usagent', 'U.S. Agent', 'Wyatt Russell', 'MV5BMGU1NzkzZGQtNWY2NC00NDZhLWE2YzgtMTU3MDE0MzkxNDg5XkEyXkFqcGc@._V1_QL75_UX280_CR0,24,280,280_'],
-  ['kate', 'Hawkeye (Kate Bishop)', 'Hailee Steinfeld', 'MV5BYjg0MjA4OGEtMTc1ZS00ZmJhLTgyYjItMTY4YjI0NjVjNjllXkEyXkFqcGc@._V1_QL75_UX280_CR0,0,280,280_'],
-  ['gambit', 'Gambit', 'Channing Tatum', 'MV5BNzdhYTlmNjMtZTQzZS00NzFjLWIwMDUtZjE5ZjZmM2M0ODJhXkEyXkFqcGc@._V1_QL75_UX280_CR0,24,280,280_'],
-  ['mobius', 'Mobius', 'Owen Wilson', 'MV5BMTgwMzQ4ODYxMV5BMl5BanBnXkFtZTcwNDAwMTc2NQ@@._V1_QL75_UX280_CR0,38,280,280_'],
-  ['shuri', 'Black Panther (Shuri)', 'Letitia Wright', 'MV5BNTA0NmNiZjktODFmMC00N2IwLTljYjItNzliMzg3MjNlNDc0XkEyXkFqcGc@._V1_QL75_UX280_CR0,2,280,280_'],
-]
-  // Fotos de IMDb: se cargan de su CDN, no se copian al repo.
-  .map(([id, personaje, actor, foto]) => ({ id, personaje, actor, foto: foto ? `https://m.media-amazon.com/images/M/${foto}.jpg` : null }))
+  ['doom', 'Doctor Doom', 'Victor von Doom', 'Robert Downey Jr.', '0/07/Doctor_Doom_Infobox.png'],
+  ['reed', 'Señor Fantástico', 'Reed Richards', 'Pedro Pascal', '9/9f/Mister_Fantastic_Infobox.png'],
+  ['thor', 'Thor', 'Thor Odinson', 'Chris Hemsworth', '2/2b/Thor_Infobox.jpg'],
+  ['sue', 'Mujer Invisible', 'Sue Storm', 'Vanessa Kirby', '6/69/Invisible_Woman_Infobox.png'],
+  ['sam', 'Capitán América', 'Sam Wilson', 'Anthony Mackie', '9/9d/Captain_America_Infobox.jpg'],
+  ['bucky', 'Soldado del Invierno', 'Bucky Barnes', 'Sebastian Stan', '2/21/Winter_Soldier_Infobox.jpg'],
+  ['ben', 'La Mole', 'Ben Grimm', 'Ebon Moss-Bachrach', '2/2a/Thing_Infobox.png'],
+  ['shangchi', 'Shang-Chi', 'Shang-Chi', 'Simu Liu', 'a/ad/Shang-Chi_Infobox.jpg'],
+  ['yelena', 'Black Widow', 'Yelena Belova', 'Florence Pugh', '3/3f/Black_Widow_Infobox.jpg'],
+  ['sentry', 'Sentry', 'Bob Reynolds', 'Lewis Pullman', '7/70/Sentry_Infobox.png'],
+  ['mbaku', "M'Baku", "M'Baku", 'Winston Duke', 'e/e4/M%27Baku_Infobox.png'],
+  ['loki', 'Loki', 'Loki Laufeyson', 'Tom Hiddleston', 'b/b5/Loki_Infobox.png'],
+  ['xavier', 'Profesor X', 'Charles Xavier', 'Patrick Stewart', '0/06/Professor_X_Infobox.png'],
+  ['mystique', 'Mística', 'Raven Darkhölme', 'Rebecca Romijn', 'f/f8/Mystique_Infobox.jpeg'],
+  ['peggy', 'Peggy Carter', 'Margaret Carter', 'Hayley Atwell', '6/6b/Peggy_Carter_Infobox.png'],
+  ['namora', 'Namora', 'Namora', 'Mabel Cadena', '2/23/Namora.png'],
+  ['nightcrawler', 'Rondador Nocturno', 'Kurt Wagner', 'Alan Cumming', '5/53/Nightcrawler_Infobox.jpeg'],
+  ['steve', 'Steve Rogers', 'Steve Rogers', 'Chris Evans', 'b/b7/Steve_Rogers_Infobox.jpg'],
+  ['beast', 'Bestia', 'Hank McCoy', 'Kelsey Grammer', '8/86/Beast_Infobox.png'],
+  ['redguardian', 'Guardián Rojo', 'Alexei Shostakov', 'David Harbour', 'a/a0/Red_Guardian_Infobox.jpg'],
+  ['namor', 'Namor', 'Namor', 'Tenoch Huerta', 'b/bf/Namor_Infobox.png'],
+  ['ghost', 'Ghost', 'Ava Starr', 'Hannah John-Kamen', '4/4f/Ghost_Infobox.jpg'],
+  ['cyclops', 'Cíclope', 'Scott Summers', 'James Marsden', '3/3d/Cyclops_Infobox.png'],
+  ['magneto', 'Magneto', 'Erik Lehnsherr', 'Ian McKellen', '4/41/Magneto_Infobox.png'],
+  ['cassie', 'Cassie Lang', 'Cassie Lang', 'Kathryn Newton', '4/4b/Cassie_Lang_Infobox.jpg'],
+  ['johnny', 'Antorcha Humana', 'Johnny Storm', 'Joseph Quinn', 'b/b8/Human_Torch_Infobox.png'],
+  ['falcon', 'Falcon', 'Joaquín Torres', 'Danny Ramirez', '3/3d/Falcon_Infobox.png'],
+  ['antman', 'Ant-Man', 'Scott Lang', 'Paul Rudd', '4/46/Ant-Man_Infobox.png'],
+  ['usagent', 'U.S. Agent', 'John Walker', 'Wyatt Russell', 'b/ba/U.S._Agent_Infobox.png'],
+  ['kate', 'Ojo de Halcón', 'Kate Bishop', 'Hailee Steinfeld', 'd/d9/Kate_Bishop_Infobox.jpg'],
+  ['gambit', 'Gambito', 'Remy LeBeau', 'Channing Tatum', 'a/ab/Gambit_Infobox.png'],
+  ['mobius', 'Mobius', 'Mobius M. Mobius', 'Owen Wilson', '2/2d/Mobius_M._Mobius.png'],
+  ['shuri', 'Pantera Negra', 'Shuri', 'Letitia Wright', '9/93/Black_Panther_Infobox.jpg'],
+].map(([id, personaje, real, actor, img]) => ({
+  id, personaje, actor,
+  // Solo se muestra el nombre real cuando no es el mismo que el del personaje.
+  real: real === personaje ? null : real,
+  foto: img ? `https://static.wikia.nocookie.net/marvelcinematicuniverse/images/${img}/revision/latest/scale-to-width-down/240` : null,
+}))
 
-export const MAX_MUERTES = 10
+// Se puede marcar a todos: hasta podría quedar vivo solo Doom.
+export const MAX_MUERTES = PERSONAJES.length

@@ -8,6 +8,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { collection, doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { PERSONAJES, MAX_MUERTES, FUNCION } from '@/lib/doomsdayData'
+
+// Las predicciones viejas pueden traer personajes que ya no están en la lista.
+const IDS = new Set(PERSONAJES.map(p => p.id))
 import { SparklesIcon, TrophyIcon, LockClosedIcon } from '@heroicons/react/24/outline'
 
 function nombreDe(profile, user) {
@@ -47,7 +50,7 @@ export default function Predicciones({ user, profile, isAdmin }) {
   }, [yo])
 
   const mia = todas.find(p => p.uid === yo)
-  const guardadas = useMemo(() => new Set(mia?.picks || []), [mia])
+  const guardadas = useMemo(() => new Set((mia?.picks || []).filter(id => IDS.has(id))), [mia])
   const marcadas = borrador ?? guardadas
   const cerrado = meta.locked || Date.now() >= FUNCION.getTime()
   const muertos = new Set(meta.dead || [])
@@ -106,12 +109,12 @@ export default function Predicciones({ user, profile, isAdmin }) {
     <section className="dd-card">
       <h2 className="dd-section-title"><SparklesIcon className="ico" aria-hidden="true" /> ¿Quién muere?</h2>
       <p className="dd-section-sub">
-        Marca hasta <strong>{MAX_MUERTES} personajes</strong> que crees que mueren y compara con lo que piensan los demás.
+        Marca <strong>todos los personajes</strong> que crees que mueren, sin límite, y compara con lo que piensan los demás.
         {cerrado ? ' Las predicciones ya están cerradas.' : ' Se cierran cuando empiece la función.'}
       </p>
 
       <div className="pr-tabs">
-        <button className={vista === 'votar' ? 'on' : ''} onClick={() => setVista('votar')}>Mi predicción ({marcadas.size}/{MAX_MUERTES})</button>
+        <button className={vista === 'votar' ? 'on' : ''} onClick={() => setVista('votar')}>Mi predicción ({marcadas.size})</button>
         <button className={vista === 'todos' ? 'on' : ''} onClick={() => setVista('todos')}>Lo que votaron todos ({votantes})</button>
       </div>
 
@@ -128,6 +131,7 @@ export default function Predicciones({ user, profile, isAdmin }) {
                   <Foto p={p} />
                   <span className="pr-txt">
                     <span className="pr-nombre">{p.personaje}</span>
+                    {p.real && <span className="pr-real">{p.real}</span>}
                     <span className="pr-actor">{p.actor}</span>
                   </span>
                   {votantes > 0 && <span className="pr-pct">{pct}%</span>}
@@ -216,13 +220,14 @@ export default function Predicciones({ user, profile, isAdmin }) {
         .pr-ini { width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font: 700 20px Rajdhani, sans-serif; overflow: hidden;
           box-shadow: 0 0 0 2px rgba(255,255,255,.08); transition: box-shadow .15s, filter .15s;
           background: linear-gradient(135deg, #14532d, #166534); color: #dcfce7; }
-        .pr-ini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .pr-ini img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; }
         .pr-card.on .pr-ini { background: linear-gradient(135deg, #7f1d1d, #b91c1c); color: #fee2e2; box-shadow: 0 0 0 3px #ef4444; }
         .pr-card.on .pr-ini img { filter: grayscale(.6) sepia(.3) hue-rotate(-30deg); }
         .pr-card.muerto .pr-ini img { filter: grayscale(1); }
         .pr-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
         .pr-nombre { font: 700 17px/1.2 Rajdhani, sans-serif; }
-        .pr-actor { font-size: 13px; color: var(--sub); margin-top: 2px; }
+        .pr-real { font-size: 14px; color: var(--text); opacity: .85; margin-top: 2px; }
+        .pr-actor { font-size: 12px; color: var(--muted); margin-top: 1px; }
         .pr-pct { font-size: 13px; font-weight: 600; color: var(--sub); font-variant-numeric: tabular-nums; }
         .pr-pie { display: flex; gap: 12px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
         .pr-guardar { width: auto; padding-left: 28px; padding-right: 28px; }
