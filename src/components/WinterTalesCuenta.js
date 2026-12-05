@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 
 // Hora de Colombia (UTC-5, sin horario de verano).
 export const CUENTA_INICIO = new Date('2026-12-04T19:00:00-05:00') // viernes 4 dic, 7:00 PM
-export const CUENTA_FIN = new Date('2026-12-05T12:00:00-05:00')    // sábado 5 dic, 12:00 PM (mediodía)
+export const CUENTA_FIN = new Date('2026-12-05T19:00:00-05:00')    // sábado 5 dic, 7:00 PM
 
 // Segmentos de un dígito de 7 segmentos, en una caja de 60×100.
 const H = (x1, x2, y) => `${x1},${y + 5} ${x1 + 5},${y} ${x2 - 5},${y} ${x2},${y + 5} ${x2 - 5},${y + 10} ${x1 + 5},${y + 10}`
