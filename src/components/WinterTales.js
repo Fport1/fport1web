@@ -2,7 +2,7 @@
 // Para publicar el tráiler basta con poner aquí el enlace de YouTube; para la
 // descarga, el enlace (o la ruta del modpack en el launcher).
 
-import WinterTalesCuenta from './WinterTalesCuenta'
+import WinterTalesCuenta, { TrailerTrasCuenta } from './WinterTalesCuenta'
 import { SparklesIcon, ServerStackIcon, CubeIcon, ArrowDownTrayIcon, FilmIcon } from '@heroicons/react/24/outline'
 
 /**
@@ -31,6 +31,13 @@ const puntos = [
 export default function WinterTales() {
   const propio = esVideoPropio(TRAILER_URL)
   const yt = propio ? null : idDeYouTube(TRAILER_URL)
+  const vacio = (
+    <div className="wt-trailer-vacio">
+      <FilmIcon width={40} height={40} aria-hidden="true" />
+      <strong>Tráiler próximamente</strong>
+      <span>Lo estamos grabando en el mundo del servidor.</span>
+    </div>
+  )
 
   return (
     <section id="wintertales" className="wt">
@@ -48,7 +55,7 @@ export default function WinterTales() {
       <div className="wt-cuerpo">
         <div className="wt-trailer">
           {propio ? (
-            <video src={TRAILER_URL} controls playsInline preload="metadata" poster="/wintertales/logo.png" />
+            <TrailerTrasCuenta src={TRAILER_URL} poster="/wintertales/portada-trailer.jpg" antes={vacio} />
           ) : yt ? (
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${yt}`}
@@ -56,13 +63,7 @@ export default function WinterTales() {
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
             />
-          ) : (
-            <div className="wt-trailer-vacio">
-              <FilmIcon width={40} height={40} aria-hidden="true" />
-              <strong>Tráiler próximamente</strong>
-              <span>Lo estamos grabando en el mundo del servidor.</span>
-            </div>
-          )}
+          ) : vacio}
         </div>
 
         <div className="wt-info">

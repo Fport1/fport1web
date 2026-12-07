@@ -6,7 +6,28 @@ import { useEffect, useState } from 'react'
 
 // Hora de Colombia (UTC-5, sin horario de verano).
 export const CUENTA_INICIO = new Date('2026-12-04T19:00:00-05:00') // viernes 4 dic, 7:00 PM
-export const CUENTA_FIN = new Date('2026-12-06T19:00:00-05:00')    // domingo 6 dic, 7:00 PM
+export const CUENTA_FIN = new Date('2026-12-07T14:00:00-05:00')    // lunes 7 dic, 2:00 PM: sale el tráiler
+
+/** Hora actual que se refresca cada segundo; null hasta montar (igual que el servidor). */
+function useAhora() {
+  const [ahora, setAhora] = useState(null)
+  useEffect(() => {
+    setAhora(Date.now())
+    const t = setInterval(() => setAhora(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  return ahora
+}
+
+/**
+ * El tráiler solo aparece cuando termina la cuenta; antes se ve `antes`
+ * (el aviso de «próximamente»), así el video no está en la página antes de tiempo.
+ */
+export function TrailerTrasCuenta({ src, poster, antes }) {
+  const ahora = useAhora()
+  if (ahora == null || ahora < CUENTA_FIN.getTime()) return antes
+  return <video src={src} poster={poster} controls playsInline preload="metadata" />
+}
 
 // Segmentos de un dígito de 7 segmentos, en una caja de 60×100.
 const H = (x1, x2, y) => `${x1},${y + 5} ${x1 + 5},${y} ${x2 - 5},${y} ${x2},${y + 5} ${x2 - 5},${y + 10} ${x1 + 5},${y + 10}`
@@ -43,14 +64,7 @@ function Grupo({ valor, etiqueta }) {
 const DosPuntos = () => <span className="wtc-dp" aria-hidden="true"><i /><i /></span>
 
 export default function WinterTalesCuenta() {
-  // null hasta montar: así el servidor y el primer render del cliente coinciden.
-  const [ahora, setAhora] = useState(null)
-
-  useEffect(() => {
-    setAhora(Date.now())
-    const t = setInterval(() => setAhora(Date.now()), 1000)
-    return () => clearInterval(t)
-  }, [])
+  const ahora = useAhora()
 
   if (ahora == null || ahora < CUENTA_INICIO.getTime() || ahora >= CUENTA_FIN.getTime()) return null
 
