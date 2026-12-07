@@ -24,7 +24,7 @@ function idDeYouTube(url) {
 
 const puntos = [
   { icon: SparklesIcon, titulo: 'Salvar la Navidad', texto: 'Un servidor medio hardcore con un objetivo claro: entre todos, salvar la Navidad antes de que el invierno lo congele todo.' },
-  { icon: CubeIcon, titulo: 'Lo nuevo de Minecraft', texto: 'Contenido de las últimas versiones, como las cuevas de hielo, traído a 1.21.1 para jugarlo con mods.' },
+  { icon: CubeIcon, titulo: 'Lo nuevo de Minecraft', texto: 'Contenido de las últimas versiones, como las cuevas de hielo, para jugarlo con mods.' },
   { icon: ServerStackIcon, titulo: 'Con ModpackLauncher', texto: 'Se instala y se actualiza solo desde ModpackLauncher, con todo listo para entrar al servidor.' },
 ]
 
@@ -86,7 +86,6 @@ export default function WinterTales() {
               <ArrowDownTrayIcon width={18} height={18} aria-hidden="true" /> Descarga próximamente
             </span>
           )}
-          <p className="wt-nota">Minecraft 1.21.1 · Fabric</p>
         </div>
       </div>
 

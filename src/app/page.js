@@ -98,7 +98,7 @@ export default function Home() {
     page:       { paddingTop: 60 },
     hero:       { position: 'relative', minHeight: '92vh', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 48, padding: '80px 24px 60px', maxWidth: 1100, margin: '0 auto' },
     label:      { fontSize: 12, fontWeight: 600, letterSpacing: 2, color: 'var(--accent2)', textTransform: 'uppercase', marginBottom: 16 },
-    h1:         { fontFamily: 'Rajdhani, sans-serif', fontSize: 'clamp(32px,6vw,80px)', overflowWrap: 'anywhere', fontWeight: 700, lineHeight: 1.05, marginBottom: 20 },
+    h1:         { fontFamily: 'Rajdhani, sans-serif', fontSize: 'min(80px, 11cqi)', whiteSpace: 'nowrap', fontWeight: 700, lineHeight: 1.05, marginBottom: 20 },
     accent:     { color: 'var(--accent2)' },
     sub:        { fontSize: 18, color: 'var(--sub)', lineHeight: 1.6, marginBottom: 36, maxWidth: 500 },
     btnPrimary: { display: 'inline-flex', alignItems: 'center', gap: 10, background: 'var(--accent)', color: '#fff', padding: '14px 28px', borderRadius: 12, fontWeight: 600, fontSize: 15, border: 'none', textDecoration: 'none', transition: 'background .2s' },
@@ -120,7 +120,7 @@ export default function Home() {
 
   const features = [
     { icon: BoltIcon, title: 'Auto-update', text: 'El launcher se actualiza solo. Tus modpacks también, sin que toques nada.' },
-    { icon: GlobeAltIcon, title: 'Modrinth integrado', text: 'Busca e instala mods directamente desde Modrinth sin salir del launcher.' },
+    { icon: GlobeAltIcon, title: 'Modrinth y CurseForge', text: 'Busca e instala mods de Modrinth y CurseForge sin salir del launcher.' },
     { icon: ComputerDesktopIcon, title: 'Cross-platform', text: 'Windows, macOS (Intel y Apple Silicon) y Linux. Un solo launcher para todo.' },
     { icon: Square3Stack3DIcon, title: 'Múltiples instancias', text: 'Administra Fabric, Forge y NeoForge en la misma interfaz, sin conflictos.' },
     { icon: PaintBrushIcon, title: 'Vista 3D de skin', text: 'Previsualiza tu skin de Minecraft en 3D directamente desde el perfil.' },
@@ -142,12 +142,11 @@ export default function Home() {
       {/* HERO */}
       <div style={{ position: 'relative', background: `radial-gradient(ellipse 60% 50% at 70% 50%, rgba(124,58,237,.12) 0%, transparent 70%)` }}>
         <div style={S.hero}>
-          <div style={{ flex: 1, position: 'relative', zIndex: 1 }}>
+          <div style={{ flex: '1 1 420px', minWidth: 0, containerType: 'inline-size', position: 'relative', zIndex: 1 }}>
             <p style={S.label}>Featured Project</p>
             <h1 style={S.h1}>Modpack<span style={S.accent}>Launcher</span></h1>
             <p style={S.sub}>
-              Cross-platform Minecraft modpack launcher con auto-update,<br />
-              gestión de mods e integración con Modrinth.
+              Launcher de modpacks de Minecraft para Windows, macOS y Linux, con actualizaciones automáticas, gestión de mods e integración con Modrinth, CurseForge e IA.
             </p>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               {mainDownloadUrl ? (
