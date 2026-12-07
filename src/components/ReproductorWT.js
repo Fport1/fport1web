@@ -55,7 +55,7 @@ export default function ReproductorWT({ src, poster, autoFoco = false }) {
           box-shadow: 0 0 0 0 rgba(125,211,252,.55), 0 12px 40px rgba(0,0,0,.45);
           transition: transform .25s cubic-bezier(.2,.8,.2,1.2), background .25s, box-shadow .25s, border-color .25s;
           animation: rwt-latido 2.4s ease-out infinite; }
-        .rwt-circulo svg { width: 42%; height: 42%; margin-left: 8%; fill: #f0f9ff; filter: drop-shadow(0 2px 6px rgba(0,0,0,.4)); transition: fill .25s; }
+        .rwt-circulo svg { width: 42%; height: 42%; fill: #f0f9ff; filter: drop-shadow(0 2px 6px rgba(0,0,0,.4)); transition: fill .25s; }
         .rwt-play:hover, .rwt-play:focus-visible { background: radial-gradient(ellipse at center, rgba(3,10,20,0) 0%, rgba(3,10,20,.4) 100%); outline: none; }
         .rwt-play:hover .rwt-circulo, .rwt-play:focus-visible .rwt-circulo { transform: scale(1.12); background: #e0f2fe; border-color: #fff;
           box-shadow: 0 0 0 10px rgba(125,211,252,.22), 0 0 50px rgba(56,189,248,.8), 0 12px 40px rgba(0,0,0,.45); animation: none; }
