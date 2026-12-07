@@ -1,16 +1,10 @@
 // Sección de WinterTales en la portada de ModpackLauncher.
-// Para publicar el tráiler basta con poner aquí el enlace de YouTube; para la
-// descarga, el enlace (o la ruta del modpack en el launcher).
+// El enlace del tráiler está en src/lib/wintertales.js; el de la descarga, aquí abajo.
 
 import WinterTalesCuenta, { TrailerTrasCuenta } from './WinterTalesCuenta'
+import { TRAILER_URL, TRAILER_PORTADA } from '@/lib/wintertales'
 import { SparklesIcon, ServerStackIcon, CubeIcon, ArrowDownTrayIcon, FilmIcon } from '@heroicons/react/24/outline'
 
-/**
- * Tráiler. null = próximamente. Puede ser:
- * - un video propio (.mp4 o .webm), ya sea un enlace completo o una ruta en /public;
- * - un enlace de YouTube (p. ej. https://youtu.be/XXXX).
- */
-const TRAILER_URL = null
 /** Enlace de descarga. null = próximamente. */
 const DESCARGA_URL = null
 
@@ -55,7 +49,7 @@ export default function WinterTales() {
       <div className="wt-cuerpo">
         <div className="wt-trailer">
           {propio ? (
-            <TrailerTrasCuenta src={TRAILER_URL} poster="/wintertales/portada-trailer.jpg" antes={vacio} />
+            <TrailerTrasCuenta src={TRAILER_URL} poster={TRAILER_PORTADA} antes={vacio} />
           ) : yt ? (
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${yt}`}
