@@ -1,12 +1,23 @@
+'use client'
 // Sección de WinterTales en la portada de ModpackLauncher.
-// El enlace del tráiler está en src/lib/wintertales.js; el de la descarga, aquí abajo.
+// El tráiler está en src/lib/wintertales.js. La descarga sale de la última
+// release de Fport1/wintertalescliente (instalador del launcher con el modpack).
 
+import { useRelease, urlParaOS } from '@/lib/descargas'
 import WinterTalesCuenta, { TrailerTrasCuenta } from './WinterTalesCuenta'
 import { TRAILER_URL, TRAILER_PORTADA } from '@/lib/wintertales'
 import { SparklesIcon, ServerStackIcon, CubeIcon, ArrowDownTrayIcon, FilmIcon } from '@heroicons/react/24/outline'
 
-/** Enlace de descarga. null = próximamente. */
-const DESCARGA_URL = null
+const DESCARGA_REPO = 'Fport1/wintertalescliente'
+// Solo los instaladores: nunca files.zip (el modpack cifrado) ni los .blockmap.
+const esInstalador = n => /^WinterTales/i.test(n) && /\.(exe|dmg|AppImage)$/.test(n)
+
+const SISTEMAS = [
+  { os: 'windows', clave: 'windows', nombre: 'Windows' },
+  { os: 'mac-x64', clave: 'macX64', nombre: 'macOS Intel' },
+  { os: 'mac-arm', clave: 'macArm', nombre: 'macOS Apple Silicon' },
+  { os: 'linux', clave: 'linux', nombre: 'Linux' },
+]
 
 const esVideoPropio = url => !!url && /\.(mp4|webm|m4v|mov)(\?|#|$)/i.test(url)
 
@@ -23,6 +34,10 @@ const puntos = [
 ]
 
 export default function WinterTales() {
+  const rel = useRelease(DESCARGA_REPO, esInstalador)
+  const hay = rel.estado === 'ok' && SISTEMAS.some(s => rel.assets[s.clave])
+  const miUrl = hay ? urlParaOS(rel.assets, rel.os) : null
+  const miSistema = SISTEMAS.find(s => s.os === rel.os && rel.assets[s.clave])
   const propio = esVideoPropio(TRAILER_URL)
   const yt = propio ? null : idDeYouTube(TRAILER_URL)
   const vacio = (
@@ -39,7 +54,7 @@ export default function WinterTales() {
       <div className="wt-cabecera">
         <img src="/wintertales/icono.png" alt="" width={88} height={88} className="wt-icono" />
         <div>
-          <p className="wt-etiqueta">Llega a ModpackLauncher · Próximamente</p>
+          <p className="wt-etiqueta">Llega a ModpackLauncher{hay ? '' : ' · Próximamente'}</p>
           <h2 className="wt-titulo">
             <img src="/wintertales/logo.png" alt="WinterTales" width={600} height={150} className="wt-logo" />
           </h2>
@@ -71,10 +86,23 @@ export default function WinterTales() {
             </div>
           ))}
 
-          {DESCARGA_URL ? (
-            <a href={DESCARGA_URL} className="wt-descarga">
-              <ArrowDownTrayIcon width={18} height={18} aria-hidden="true" /> Descargar WinterTales
-            </a>
+          {hay ? (
+            <div className="wt-descargas">
+              <a href={miUrl || rel.pagina} className="wt-descarga" {...(miUrl ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
+                <ArrowDownTrayIcon width={18} height={18} aria-hidden="true" />
+                {miSistema ? `Descargar WinterTales para ${miSistema.nombre}` : 'Descargar WinterTales'}
+              </a>
+              <p className="wt-ayuda">Instala ModpackLauncher con WinterTales ya preparado y deja un acceso directo en tu escritorio.</p>
+              <p className="wt-otros">
+                {rel.version && <>v{rel.version} · </>}
+                {miSistema ? 'Otros sistemas: ' : 'Elige tu sistema: '}
+                {[
+                  ...SISTEMAS.filter(s => rel.assets[s.clave] && s !== miSistema)
+                    .map(s => <a key={s.os} href={rel.assets[s.clave]}>{s.nombre}</a>),
+                  rel.pagina && <a key="release" href={rel.pagina} target="_blank" rel="noopener noreferrer">Ver la release</a>,
+                ].filter(Boolean).map((el, i) => <span key={i}>{i > 0 && ' · '}{el}</span>)}
+              </p>
+            </div>
           ) : (
             <span className="wt-descarga off" aria-disabled="true">
               <ArrowDownTrayIcon width={18} height={18} aria-hidden="true" /> Descarga próximamente
@@ -112,6 +140,13 @@ export default function WinterTales() {
         .wt-punto p { font-size: 14px; color: var(--sub); line-height: 1.6; margin: 0; }
         .wt-descarga { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; padding: 12px 20px; border-radius: 12px;
           background: #2563eb; color: #fff; font-weight: 600; font-size: 15px; text-decoration: none; }
+        .wt-descargas { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+        .wt-descargas .wt-descarga { margin-top: 0; }
+        .wt-descarga:not(.off):hover { background: #1d4ed8; }
+        .wt-ayuda { font-size: 13px; color: var(--sub); line-height: 1.5; margin: 0; }
+        .wt-otros { font-size: 12px; color: var(--muted); line-height: 1.7; margin: 0; }
+        .wt-otros a { color: #3b82f6; text-decoration: none; white-space: nowrap; }
+        .wt-otros a:hover { text-decoration: underline; }
         .wt-descarga.off { background: transparent; border: 1px dashed var(--border); color: var(--muted); cursor: not-allowed; }
         .wt-nota { font-size: 12px; color: var(--muted); margin: 0; }
         @media (max-width: 820px) {

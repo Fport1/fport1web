@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useRelease, urlParaOS } from '@/lib/descargas'
 import Link from 'next/link'
 import WinterTales from '@/components/WinterTales'
 import {
@@ -8,74 +9,15 @@ import {
   FolderIcon, PuzzlePieceIcon, Cog6ToothIcon, CubeIcon, SparklesIcon, FireIcon, InformationCircleIcon,
 } from '@heroicons/react/24/outline'
 
-const GITHUB_API = 'https://api.github.com/repos/Fport1/modpacklauncher-updates/releases/latest'
-
-async function detectOS() {
-  if (typeof navigator === 'undefined') return 'unknown'
-  const ua = navigator.userAgent
-  const platform = navigator.platform || ''
-  if (/Win/i.test(platform) || /Windows/i.test(ua)) return 'windows'
-  if (/Linux/i.test(platform) || /Linux/i.test(ua)) return 'linux'
-  if (/Mac/i.test(platform) || /Macintosh/i.test(ua)) {
-    // 1. API moderna (Chrome/Edge): reporta arquitectura real
-    try {
-      if (navigator.userAgentData?.getHighEntropyValues) {
-        const d = await navigator.userAgentData.getHighEntropyValues(['architecture'])
-        return d.architecture === 'arm' ? 'mac-arm' : 'mac-x64'
-      }
-    } catch {}
-    // 2. WebGL renderer (funciona en Safari): Apple M-series tiene "Apple GPU" o "Apple Mx"
-    try {
-      const c = document.createElement('canvas')
-      const gl = c.getContext('webgl') || c.getContext('experimental-webgl')
-      if (gl) {
-        const ext = gl.getExtension('WEBGL_debug_renderer_info')
-        if (ext) {
-          const r = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)
-          if (/Apple M\d|Apple GPU/i.test(r)) return 'mac-arm'
-          if (/Intel/i.test(r)) return 'mac-x64'
-        }
-      }
-    } catch {}
-    // 3. No se pudo detectar → mostrar ambas opciones
-    return 'mac-unknown'
-  }
-  return 'unknown'
-}
-
-function findAssets(assets) {
-  const found = { windows: null, macX64: null, macArm: null, linux: null }
-  for (const a of assets) {
-    if (a.name.endsWith('.exe') && !a.name.endsWith('.blockmap')) found.windows = a.browser_download_url
-    else if (a.name.endsWith('.dmg')) {
-      if (/arm64/i.test(a.name)) found.macArm = a.browser_download_url
-      else found.macX64 = a.browser_download_url
-    } else if (a.name.endsWith('.AppImage')) found.linux = a.browser_download_url
-  }
-  return found
-}
+const LAUNCHER_REPO = 'Fport1/modpacklauncher-updates'
 
 export default function Home() {
-  const [version, setVersion] = useState('cargando...')
-  const [assets, setAssets] = useState({ windows: null, macX64: null, macArm: null, linux: null })
-  const [os, setOs] = useState('unknown')
+  const rel = useRelease(LAUNCHER_REPO)
+  const { assets, os } = rel
+  const version = rel.estado === 'cargando' ? 'cargando...' : (rel.version ?? '—')
   const [macGuideOpen, setMacGuideOpen] = useState(false)
 
-  useEffect(() => {
-    detectOS().then(setOs)
-    fetch(GITHUB_API)
-      .then(r => r.json())
-      .then(data => {
-        setVersion(data.tag_name?.replace(/^v/, '') ?? '—')
-        setAssets(findAssets(data.assets ?? []))
-      })
-      .catch(() => setVersion('—'))
-  }, [])
-
-  const mainDownloadUrl = {
-    windows: assets.windows, 'mac-x64': assets.macX64,
-    'mac-arm': assets.macArm, linux: assets.linux,
-  }[os]
+  const mainDownloadUrl = urlParaOS(assets, os)
 
   const mainLabel = {
     windows: 'Descargar para Windows (.exe)',
