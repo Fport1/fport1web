@@ -1,23 +1,12 @@
 'use client'
 // Sección de WinterTales en la portada de ModpackLauncher.
-// El tráiler está en src/lib/wintertales.js. La descarga sale de la última
-// release de Fport1/wintertalescliente (instalador del launcher con el modpack).
+// El tráiler y el enlace del modpack están en src/lib/wintertales.js; el botón
+// «Instalar WinterTales» abre el asistente de WinterTalesInstalar.
 
-import { useRelease, urlParaOS } from '@/lib/descargas'
 import WinterTalesCuenta, { TrailerTrasCuenta } from './WinterTalesCuenta'
+import WinterTalesInstalar from './WinterTalesInstalar'
 import { TRAILER_URL, TRAILER_PORTADA } from '@/lib/wintertales'
-import { SparklesIcon, ServerStackIcon, CubeIcon, ArrowDownTrayIcon, FilmIcon } from '@heroicons/react/24/outline'
-
-const DESCARGA_REPO = 'Fport1/wintertalescliente'
-// Solo los instaladores: nunca files.zip (el modpack cifrado) ni los .blockmap.
-const esInstalador = n => /^WinterTales/i.test(n) && /\.(exe|dmg|AppImage)$/.test(n)
-
-const SISTEMAS = [
-  { os: 'windows', clave: 'windows', nombre: 'Windows' },
-  { os: 'mac-x64', clave: 'macX64', nombre: 'macOS Intel' },
-  { os: 'mac-arm', clave: 'macArm', nombre: 'macOS Apple Silicon' },
-  { os: 'linux', clave: 'linux', nombre: 'Linux' },
-]
+import { SparklesIcon, ServerStackIcon, CubeIcon, FilmIcon } from '@heroicons/react/24/outline'
 
 const esVideoPropio = url => !!url && /\.(mp4|webm|m4v|mov)(\?|#|$)/i.test(url)
 
@@ -34,10 +23,6 @@ const puntos = [
 ]
 
 export default function WinterTales() {
-  const rel = useRelease(DESCARGA_REPO, esInstalador)
-  const hay = rel.estado === 'ok' && SISTEMAS.some(s => rel.assets[s.clave])
-  const miUrl = hay ? urlParaOS(rel.assets, rel.os) : null
-  const miSistema = SISTEMAS.find(s => s.os === rel.os && rel.assets[s.clave])
   const propio = esVideoPropio(TRAILER_URL)
   const yt = propio ? null : idDeYouTube(TRAILER_URL)
   const vacio = (
@@ -54,7 +39,7 @@ export default function WinterTales() {
       <div className="wt-cabecera">
         <img src="/wintertales/icono.png" alt="" width={88} height={88} className="wt-icono" />
         <div>
-          <p className="wt-etiqueta">Llega a ModpackLauncher{hay ? '' : ' · Próximamente'}</p>
+          <p className="wt-etiqueta">Ya en ModpackLauncher</p>
           <h2 className="wt-titulo">
             <img src="/wintertales/logo.png" alt="WinterTales" width={600} height={150} className="wt-logo" />
           </h2>
@@ -86,28 +71,10 @@ export default function WinterTales() {
             </div>
           ))}
 
-          {hay ? (
-            <div className="wt-descargas">
-              <a href={miUrl || rel.pagina} className="wt-descarga" {...(miUrl ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
-                <ArrowDownTrayIcon width={18} height={18} aria-hidden="true" />
-                {miSistema ? `Descargar WinterTales para ${miSistema.nombre}` : 'Descargar WinterTales'}
-              </a>
-              <p className="wt-ayuda">Instala ModpackLauncher con WinterTales ya preparado y deja un acceso directo en tu escritorio.</p>
-              <p className="wt-otros">
-                {rel.version && <>v{rel.version} · </>}
-                {miSistema ? 'Otros sistemas: ' : 'Elige tu sistema: '}
-                {[
-                  ...SISTEMAS.filter(s => rel.assets[s.clave] && s !== miSistema)
-                    .map(s => <a key={s.os} href={rel.assets[s.clave]}>{s.nombre}</a>),
-                  rel.pagina && <a key="release" href={rel.pagina} target="_blank" rel="noopener noreferrer">Ver la release</a>,
-                ].filter(Boolean).map((el, i) => <span key={i}>{i > 0 && ' · '}{el}</span>)}
-              </p>
-            </div>
-          ) : (
-            <span className="wt-descarga off" aria-disabled="true">
-              <ArrowDownTrayIcon width={18} height={18} aria-hidden="true" /> Descarga próximamente
-            </span>
-          )}
+          <div className="wt-descargas">
+            <WinterTalesInstalar />
+            <p className="wt-ayuda">Te guía para instalar ModpackLauncher y WinterTales, y deja un acceso directo en tu escritorio.</p>
+          </div>
         </div>
       </div>
 
@@ -144,9 +111,6 @@ export default function WinterTales() {
         .wt-descargas .wt-descarga { margin-top: 0; }
         .wt-descarga:not(.off):hover { background: #1d4ed8; }
         .wt-ayuda { font-size: 13px; color: var(--sub); line-height: 1.5; margin: 0; }
-        .wt-otros { font-size: 12px; color: var(--muted); line-height: 1.7; margin: 0; }
-        .wt-otros a { color: #3b82f6; text-decoration: none; white-space: nowrap; }
-        .wt-otros a:hover { text-decoration: underline; }
         .wt-descarga.off { background: transparent; border: 1px dashed var(--border); color: var(--muted); cursor: not-allowed; }
         .wt-nota { font-size: 12px; color: var(--muted); margin: 0; }
         @media (max-width: 820px) {
