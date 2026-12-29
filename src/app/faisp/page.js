@@ -44,13 +44,13 @@ const DownloadIcon = () => (
 // Cada sistema: botón de descarga (o «próximamente» si version.json no trae el paquete) y cómo instalarlo
 const PLATFORMS = [
   { id: 'windows', name: 'Windows', req: 'Windows 10/11 · 64 bits', file: 'faisp-windows.zip' },
-  { id: 'macos', name: 'macOS', req: 'macOS 11 o posterior · Intel y Apple Silicon (M1–M4)', file: 'faisp-macos.zip' },
+  { id: 'macos', name: 'macOS', req: 'macOS 11 o posterior · Intel y Apple Silicon (M1–M4)', file: 'faisp-macos.dmg' },
   { id: 'linux', name: 'Linux', req: 'x86-64 · WebKitGTK 4.1', file: 'faisp-linux-x64.tar.gz' },
 ]
 
 const macSteps = [
-  <>Descarga el <strong>.zip</strong> y ábrelo (se descomprime solo).</>,
-  <>Arrastra <strong>faisp.app</strong> a la carpeta <strong>Aplicaciones</strong>. Es la misma app para Intel y Apple Silicon.</>,
+  <>Descarga el <strong>.dmg</strong> y ábrelo.</>,
+  <>Arrastra <strong>faisp</strong> a la carpeta <strong>Aplicaciones</strong> que aparece al lado. Es la misma app para Intel y Apple Silicon.</>,
   <>Ábrela desde Aplicaciones o con Spotlight (<em>Cmd+Espacio → faisp</em>).</>,
   <>Si macOS dice que no puede comprobar el desarrollador: <em>Ajustes del Sistema → Privacidad y seguridad</em>, baja hasta faisp y pulsa <em>«Abrir igualmente»</em> (la app aún no está firmada por Apple).</>,
 ]
