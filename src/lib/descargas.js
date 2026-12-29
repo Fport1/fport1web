@@ -1,6 +1,6 @@
 'use client'
 // Descargas desde las releases de GitHub: detecta el sistema de quien visita
-// y elige el instalador que le toca. La usan el launcher (portada) y WinterTales.
+// y elige el instalador que le toca. La usa la portada del launcher.
 
 import { useEffect, useState } from 'react'
 

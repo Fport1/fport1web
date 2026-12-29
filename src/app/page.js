@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { useRelease, urlParaOS } from '@/lib/descargas'
 import Link from 'next/link'
-import WinterTales from '@/components/WinterTales'
 import {
   BoltIcon, GlobeAltIcon, ComputerDesktopIcon, Square3Stack3DIcon, PaintBrushIcon, UsersIcon,
   FolderIcon, PuzzlePieceIcon, Cog6ToothIcon, CubeIcon, SparklesIcon, FireIcon, InformationCircleIcon,
@@ -150,9 +149,6 @@ export default function Home() {
           ))}
         </div>
       </section>
-
-      {/* WINTERTALES */}
-      <WinterTales />
 
       {/* DOWNLOADS */}
       <section id="descargar" style={{ ...S.section, background: 'var(--bg2)', borderRadius: 24 }}>
